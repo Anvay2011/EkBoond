@@ -1,0 +1,72 @@
+name: ekboond_app
+description: "Ek Boond - farmer-facing companion app for the precision weed sprayer."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State sharing across screens. Chosen over anything heavier because the
+  # app has exactly four shared objects and no routing complexity.
+  provider: ^6.1.2
+
+  # Live camera preview and capture.
+  camera: ^0.11.0+2
+
+  # Finds the app-private documents directory where photos are stored.
+  path_provider: ^2.1.4
+
+  # Language, read-aloud and crop settings.
+  shared_preferences: ^2.3.2
+
+  # Read-aloud for farmers who cannot read the screen.
+  flutter_tts: ^4.0.2
+
+  # Date formatting in the crop strip and the gallery.
+  intl: ^0.19.0
+
+  # On-device inference. No network, no server - the whole point.
+  #
+  # 0.12.1 minimum, not 0.11.x: 0.11 pulls TensorFlow Lite 2.11, whose
+  # tensorflow-lite, -gpu and -api artifacts all declare the namespace
+  # org.tensorflow.lite. AGP 9 rejects duplicate namespaces outright, so the
+  # manifest merger fails before anything compiles. 0.12.1 moved to Google AI
+  # Edge LiteRT 1.4.0, which namespaces them separately - and brings the
+  # 16 KB page alignment Google Play now requires.
+  tflite_flutter: ^0.12.1
+
+  # JPEG decode + letterbox before inference.
+  image: ^4.2.0
+
+  # Pick an existing photo instead of taking one. In the brief: "anyone,
+  # even a gardener can upload labeled weed photos". Also the only sane way
+  # to test the detector without a field trip - photographing a screen
+  # distorts the input badly enough to change the predicted species.
+  image_picker: ^1.1.2
+
+  # Opens the dialer, WhatsApp and the mail app from the Customer Care
+  # screen. Android 11+ hides which apps can handle tel: and mailto: unless
+  # the matching <queries> entries are declared in AndroidManifest.xml - see
+  # README. Without them canLaunchUrl reports false even when a dialer
+  # exists, which is why this screen calls launchUrl directly and reports
+  # failure, rather than checking first and hiding the button.
+  url_launcher: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    # Drop weed_model.tflite and labels.txt here when the model is trained.
+    - assets/models/
+    # Guide videos go here. Nothing is bundled yet - the guide screen checks
+    # at runtime and shows a placeholder when a file is missing.
+    - assets/videos/
