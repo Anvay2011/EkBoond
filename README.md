@@ -14,6 +14,12 @@
 
 > Built September–November 2026. Published to GitHub in December 2026.
 
+## Videos
+
+- ▶️ [Weed spraying demo](https://youtu.be/qZnM4_3llvc)
+- ▶️ [STEMathon video submission (STEM140)](https://youtu.be/fNFg_gU2NCA)
+- ▶️ [STEMathon video 2](https://youtu.be/1ElUXGMhY0Y)
+
 ## How it works
 
 ```
