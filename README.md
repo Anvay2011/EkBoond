@@ -20,6 +20,7 @@
 - ▶️ [STEMathon video submission (STEM140)](https://youtu.be/fNFg_gU2NCA)
 - ▶️ [STEMathon AI video](https://youtu.be/1ElUXGMhY0Y)
 - ▶️ [STEMathon farmer video](https://youtube.com/shorts/OiLBMhYLMMM)
+- ▶️ [App demo](https://youtube.com/shorts/vZPN4WvCh8k)
 
 ## How it works
 
