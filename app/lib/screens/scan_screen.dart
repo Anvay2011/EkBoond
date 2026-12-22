@@ -550,10 +550,13 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 ),
               ),
               const SizedBox(height: 14),
-              _ConfidenceBar(
-                value: detection.displayConfidence,
-                label: settings.t('scan_confidence'),
-              ),
+              // The placeholder's score is as made up as its species, so the
+              // bar only appears when a trained model is running.
+              if (realModel)
+                _ConfidenceBar(
+                  value: detection.confidence,
+                  label: settings.t('scan_confidence'),
+                ),
               if (!realModel) ...<Widget>[
                 const SizedBox(height: 16),
                 _NoticeBanner(text: settings.t('scan_model_missing')),

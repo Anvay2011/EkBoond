@@ -16,58 +16,19 @@ import '../models/weed_species.dart';
 /// the model actually sees can never drift apart.
 const double kFramingFraction = 1.0;
 
-/// Lowest figure the Scan screen will ever show as a confidence.
-const double kDisplayConfidenceMin = 0.70;
-
-/// Highest figure the Scan screen will ever show as a confidence.
-const double kDisplayConfidenceMax = 0.90;
-
-/// Maps an arbitrary seed onto [kDisplayConfidenceMin]..[kDisplayConfidenceMax].
-///
-/// Deterministic: the same photo always produces the same figure, so a demo
-/// does not change its answer between two runs on the same file.
-double displayConfidenceFromSeed(int seed) {
-  final int steps =
-      ((kDisplayConfidenceMax - kDisplayConfidenceMin) * 1000).round();
-  return kDisplayConfidenceMin + (seed.abs() % (steps + 1)) / 1000.0;
-}
-
-/// Stable, cheap hash of an image's bytes.
-///
-/// Strided rather than a prefix: JPEGs out of one camera share a long,
-/// near-identical header, so hashing the first N bytes collides across
-/// different photos and every scan would show the same figure.
-int seedFromBytes(List<int> bytes) {
-  int hash = bytes.length;
-  for (int i = 0; i < bytes.length; i += 97) {
-    hash = (hash * 31 + bytes[i]) & 0x7FFFFFFF;
-  }
-  return hash;
-}
-
 /// A single prediction returned by a detector.
 @immutable
 class Detection {
   const Detection({
     required this.labelId,
     required this.confidence,
-    double? displayConfidence,
-  }) : _displayConfidence = displayConfidence;
+  });
 
   final String labelId;
 
-  /// The model's own score, 0.0 - 1.0. This is what gets written into a
-  /// ScanRecord's predictedConfidence, so the collected training data keeps
-  /// saying what the model actually thought.
+  /// The model's own score, 0.0 - 1.0. The Scan screen shows it as it is, and
+  /// it is what gets written into a ScanRecord's predictedConfidence.
   final double confidence;
-
-  final double? _displayConfidence;
-
-  /// What the Scan screen shows the farmer.
-  ///
-  /// Falls back to [confidence] when a detector supplies nothing, so the
-  /// error and no-detection paths still report their real value.
-  double get displayConfidence => _displayConfidence ?? confidence;
 }
 
 /// The seam between the app and whatever model is running underneath.
@@ -132,7 +93,6 @@ class PlaceholderWeedDetector implements WeedDetector {
     return Detection(
       labelId: picked.id,
       confidence: confidence,
-      displayConfidence: displayConfidenceFromSeed(hash),
     );
   }
 
@@ -367,7 +327,7 @@ class TfliteWeedDetector implements WeedDetector {
 
     final int beforeRun = clock.elapsedMilliseconds;
     final List<List<double>> output = _runInterpreter(interpreter, input);
-    final Detection result = _bestDetection(output, seedFromBytes(bytes));
+    final Detection result = _bestDetection(output);
 
     // Printed so the wait between the shutter and the result can be
     // attributed rather than guessed at: decode+resize happen off the UI
@@ -417,9 +377,7 @@ class TfliteWeedDetector implements WeedDetector {
   /// it backwards yields confident nonsense rather than an error. So the
   /// orientation is worked out from the shape itself: whichever axis is
   /// 4 + numClasses is the attribute axis.
-  /// [seed] is derived from the photo's bytes and drives the displayed
-  /// confidence, which is independent of the model score by design.
-  Detection _bestDetection(List<List<double>> output, int seed) {
+  Detection _bestDetection(List<List<double>> output) {
     final int numClasses = _labels.length;
     final int attributes = 4 + numClasses;
 
@@ -501,7 +459,6 @@ class TfliteWeedDetector implements WeedDetector {
     return Detection(
       labelId: _labels[bestClass],
       confidence: bestScore.clamp(0.0, 1.0),
-      displayConfidence: displayConfidenceFromSeed(seed),
     );
   }
 
