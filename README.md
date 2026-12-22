@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| **Hardware** | Seeed XIAO ESP32-S3 Sense (OV2640 camera), 12 V solenoid valve |
-| **Detection** | YOLOv11s weed model, about 28 ms a frame (about 25 fps) |
+| **Hardware** | Seeed XIAO ESP32-S3 Sense (OV2640 camera), L298N driver, 12 V solenoid valve |
+| **Detection** | YOLOv11s weed model, about 28 ms a frame (about 25 fps), mAP50 0.974 on its [validation images](docs/TESTING.md#weed-model) |
 | **Herbicide saved** | 33–67% in our grid model, depending on weed cover (not yet measured in a field) |
 | **Parts cost** | ₹2,930 a kit at quantity 1 |
 | **Result** | National finalist, top 26 of 157 teams, Imperial Schools STEMathon India 2026 |
@@ -29,7 +29,7 @@ OV2640 camera ─► XIAO ESP32-S3 ─► YOLOv11s weed detection ─► solenoi
 1. **See:** the XIAO streams camera frames over Wi-Fi.
 2. **Detect:** a YOLOv11s model on a laptop finds weeds in each frame (about 28 ms).
 3. **Spray:** if a weed is in the spray zone, the laptop tells the XIAO to open the valve (about 20 ms to open, from the datasheet). Camera to nozzle is about 48 ms (estimated).
-4. **Stay safe:** firmware timers close the valve if the link drops (1.5 s watchdog) and never leave it open longer than 8 s.
+4. **Stay safe:** the laptop closes the valve if the video freezes for 1 s. If the link itself drops, the board closes it (1.5 s watchdog), and it never stays open longer than 8 s.
 
 <p align="center"><img src="docs/images/detection.jpg" width="45%" alt="A weed detected in the camera view"> <img src="docs/images/mount_cad.jpg" width="45%" alt="CAD model of the clip-on mount"></p>
 <p align="center"><sub>Left: what the camera sees, with a weed detected. Right: CAD model of the clip-on mount.</sub></p>
@@ -39,8 +39,9 @@ Architecture and design history: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Farmer app
 
 An Android app (Flutter) that works offline, in English, हिन्दी, मराठी, తెలుగు and ಕನ್ನಡ, with read-aloud:
-- scan a weed and get the right herbicide for it
-- how-to videos: attach the unit, clean the nozzle, change the valve, battery care, safety
+- scan a weed to identify it. For one weed so far, *Chenopodium album* (bathua), the app also lists label-rate herbicides for 12 crops. **An agronomist has not reviewed that table, so it is not for field use yet**
+- how-to videos: attach the unit, clean the nozzle, change the valve, battery care, safety (written steps; videos to come)
+- the "Call us" button is a demo screen in this build and places no call
 
 ## What's in this repo
 

@@ -22,6 +22,7 @@ A logic-level MOSFET with a flyback diode replaces the L298N in the next build; 
 
 ### Safety timers
 
+- **1 s frame check (laptop):** if no new frame has been checked for 1 s, the laptop tells the board to close the valve.
 - **1.5 s watchdog:** if no command arrives from the laptop, the valve closes.
 - **8 s maximum:** the valve is never held open longer than this.
 
@@ -45,4 +46,6 @@ Detection back on the ESP32-S3: an int8 model of about 200 KB, with Wi-Fi off to
 
 ## Detector pipeline
 
-`capture_dataset.py` (collect frames from the camera) → `label_tool.py` / `autolabel.py` (label) → `build_row_dataset.py` → `train_model.py` (YOLOv11s) → `weed_model.pt`, exported to `weed_model.tflite` for the app.
+`capture_dataset.py` (collect frames from the camera) → `label_tool.py` / `autolabel.py` (label) → `build_row_dataset.py` → `train_model.py` (YOLOv11s) → `weed_model.pt`, which the laptop runs.
+
+The farmer app uses a separate model: a YOLO11n with 16 weed classes, trained on the public MH-Weed16 dataset (`app/notebooks/train_mhweed16.ipynb`).

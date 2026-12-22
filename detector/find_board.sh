@@ -5,14 +5,14 @@
 #
 # Tries, in order:
 #   1. ekboond.local          (mDNS name the board registers)
-#   2. 10.242.221.182         (last known address)
+#   2. addresses you pass in EXTRA_HOSTS
 #   3. 192.168.4.1            (its own hotspot, if you joined EkBoond-Node)
 #   4. every address on your current subnet
 #
 # Prints what it found and the exact command to run next.
 
 PORT="${PORT:-80}"
-CANDIDATES=("ekboond.local" "10.242.221.182" "192.168.4.1" ${EXTRA_HOSTS:-})
+CANDIDATES=("ekboond.local" ${EXTRA_HOSTS:-} "192.168.4.1")
 
 probe() {   # probe <host> -> prints the status JSON on success
   curl -s -m 2 "http://$1:$PORT/status" 2>/dev/null | grep -q '"valve"' \
@@ -92,6 +92,6 @@ NOT FOUND. In order of likelihood:
    Monitor at 115200, press the R button, and read the IP it prints.
 
 Note: if hotspot mode was switched on and nothing joined within 3 minutes,
-the board puts itself back on the "Testing" network by itself.
+the board puts itself back on your saved Wi-Fi network by itself.
 MSG
 exit 1

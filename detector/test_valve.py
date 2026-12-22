@@ -27,7 +27,7 @@ def spray(base, on):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--host", default="10.242.221.182",
+    p.add_argument("--host", default="192.168.4.1",
                    help="board IP; override if DHCP moves the board")
     p.add_argument("--on", type=float, default=2.0, help="seconds open")
     p.add_argument("--off", type=float, default=3.0, help="seconds closed")

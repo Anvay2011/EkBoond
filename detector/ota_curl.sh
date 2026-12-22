@@ -16,7 +16,7 @@ set -euo pipefail
 
 IP="${1:-192.168.4.1}"
 TOKEN="CHANGE_ME_PASSWORD"
-SKETCH_DIR="$(cd "$(dirname "$0")" && pwd)/ekboond_node"
+SKETCH_DIR="$(cd "$(dirname "$0")/../firmware/ekboond_node" && pwd)"
 
 BIN=$(find "$SKETCH_DIR" -name "*.ino.bin" ! -name "*bootloader*" \
       ! -name "*partitions*" 2>/dev/null | sort | tail -1)

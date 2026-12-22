@@ -1,10 +1,10 @@
-# Ek Boond - product_v2
+# Ek Boond: detector and valve
 
 Split design: the XIAO is dumb, the laptop is smart.
 
 | Where | File | Job |
 |---|---|---|
-| XIAO ESP32-S3 | `ekboond_node/ekboond_node.ino` | camera stream + valve switch. **Flash once.** |
+| XIAO ESP32-S3 | [`../firmware/ekboond_node/ekboond_node.ino`](../firmware/ekboond_node/ekboond_node.ino) | camera stream + valve switch. **Flash once.** |
 | Laptop | `ekboond_detect.py` | YOLO detection, decides when to spray |
 | Laptop | `test_valve.py` | wiring test, no YOLO needed |
 
@@ -27,7 +27,7 @@ diode across the solenoid. The firmware does not change.
 
 ## Order of operations
 
-1. **Flash** `ekboond_node/ekboond_node.ino`
+1. **Flash** `firmware/ekboond_node/ekboond_node.ino`
    Board: `XIAO_ESP32S3`, PSRAM: `OPI PSRAM`, USB CDC On Boot: `Enabled`.
    Unplug the LiPo while flashing, so USB and the L298N are not both
    feeding the 5V pin.
@@ -54,19 +54,21 @@ diode across the solenoid. The firmware does not change.
    ```
    python3 ekboond_detect.py
    ```
-   Hold a photo of a car up to the camera. Valve opens. Take it away,
-   valve closes.
+   It loads `weed_model.pt` from this folder. Hold a weed, or a photo of
+   one, in the middle of the picture. The valve opens. Take it away, and
+   the valve closes.
 
 ## Changing what triggers it
 
 ```
-python3 ekboond_detect.py --classes person
-python3 ekboond_detect.py --classes car,truck,bus --conf 0.6
-python3 ekboond_detect.py --dry-run      # detect, never spray
+python3 ekboond_detect.py --conf 0.7        # be stricter
+python3 ekboond_detect.py --roi-width 60    # wider spray band, in pixels
+python3 ekboond_detect.py --dry-run         # detect, never spray
 ```
 
-When your own weed model is ready, point `--model` at its `.pt` file and
-set `--classes weed`. Still no re-flashing.
+The bundled model knows one class, `weed`. To use another model, point
+`--model` at its `.pt` file and set `--classes` to one of its class names.
+No re-flashing needed.
 
 ## Keys while running
 
@@ -75,9 +77,14 @@ set `--classes weed`. Still no re-flashing.
 | `q` | quit (valve always closes on exit) |
 | `space` | pause / resume detection |
 | `o` | force the valve open while held |
+| `[` `]` | narrow or widen the spray band |
+| `g` | spray band on / off |
 
-## The two safety timers, and why they exist
+## The three safety timers, and why they exist
 
+- **Frame check, 1 s (laptop).** If no new frame has been checked for a
+  second, the laptop closes the valve. A frozen picture of a weed must not
+  keep spraying.
 - **Watchdog, 1.5 s.** The board closes the valve if it hears nothing.
   Kill the Python script, pull the WiFi, close the laptop - the valve
   shuts instead of emptying the tank. The script sends a heartbeat every
@@ -86,7 +93,8 @@ set `--classes weed`. Still no re-flashing.
   *latches shut* until an explicit close arrives. Cheap solenoid coils
   overheat when held open.
 
-Both live in the firmware, so neither can be lost by editing the Python.
+The last two live in the firmware, so neither can be lost by editing the
+Python.
 
 ## Endpoints
 
@@ -136,9 +144,9 @@ stream 22.0 fps | detect 4.1 fps      -> the laptop is the problem
 
 1. Check the device shown in the window. If it says `cpu` on your Mac, the
    Apple GPU is not being used. Try `--device mps`.
-2. `--imgsz 256` is a lot faster than 416 and still fine for a big object.
-3. `yolov8n.pt` is already the smallest standard model. If it is still slow,
-   the problem is the interpreter or the device, not the model size.
+2. `--imgsz 256` is faster than the default 320.
+3. The bundled model is a YOLOv11s. A YOLOv11n trained with
+   `train_model.py` would be smaller and faster.
 
 ## Wireless upload (after the first USB flash)
 
@@ -159,7 +167,7 @@ Or by hand:
 
 ```
 curl -X POST --data-binary @firmware.bin \
-     "http://10.242.221.182/update?token=CHANGE_ME_PASSWORD"
+     "http://<ip>/update?token=CHANGE_ME_PASSWORD"
 ```
 
 ### Why you cannot get locked out

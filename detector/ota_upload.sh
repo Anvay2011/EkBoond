@@ -13,7 +13,7 @@ set -euo pipefail
 
 IP="${1:-192.168.4.1}"
 PASS="CHANGE_ME_PASSWORD"
-SKETCH_DIR="$(cd "$(dirname "$0")" && pwd)/ekboond_node"
+SKETCH_DIR="$(cd "$(dirname "$0")/../firmware/ekboond_node" && pwd)"
 
 ESPOTA=$(find "$HOME/Library/Arduino15/packages/esp32/hardware/esp32" \
          -name espota.py -maxdepth 3 2>/dev/null | sort | tail -1)

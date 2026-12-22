@@ -2,7 +2,7 @@
 
 Flutter app for Android. Companion to the Ek Boond precision weed sprayer.
 
-Five things it does, matching the five buttons on the home grid:
+What it does, matching the six buttons on the home grid:
 
 | Tile | Screen | What it does |
 |---|---|---|
@@ -13,7 +13,7 @@ Five things it does, matching the five buttons on the home grid:
 | ☏ | Customer Care | Call, WhatsApp or email the Ek Boond team |
 | ⋯ | More | Crop, gallery, app info, reset |
 
-Six buttons, not five: Customer Care was added to the home grid, so the grid
+Six buttons: Customer Care was added to the home grid, so the grid
 is 2×3 and the tiles are slightly wider than square. Worth eyeballing on a
 small phone with a large system font — the grid scrolls rather than
 overflowing, but a scroll on the home screen is a smell.
@@ -50,7 +50,7 @@ are actually the app. It does **not** have `android/`, because that folder is
 generated and is specific to your Flutter version. Generate it:
 
 ```bash
-cd ~/Desktop/Competitions/Stemmathon/ekboond_app
+cd app
 
 # 1. Generate the Android project around the existing lib/ and pubspec.yaml.
 #    This will NOT overwrite your Dart code.
@@ -77,8 +77,8 @@ flutter build apk --release
 
 ### Android manifest
 
-Already done in `android/app/src/main/AndroidManifest.xml`, which is checked
-in despite what the note above says — no manual edit is needed:
+After `flutter create`, add these to
+`android/app/src/main/AndroidManifest.xml`, which is not in this repo:
 
 - `android.permission.CAMERA`, with `uses-feature ... required="false"` so
   the app still installs on a phone with no camera.
@@ -95,38 +95,26 @@ If Gradle complains about `minSdkVersion`, set it to `21` in
 
 ---
 
-## Where the AI model goes
+## Which AI model runs
 
-The detector is behind an interface — `WeedDetector` in
-`lib/services/weed_detector.dart`. Today `PlaceholderWeedDetector` is wired
-up: it returns a deterministic pseudo-random species with a capped
-confidence, and reports `isRealModel == false`, so the Scan screen tells the
-farmer honestly that the name is a placeholder. The photo is still saved and
-is still useful training data.
+The detector is behind an interface, `WeedDetector` in
+`lib/services/weed_detector.dart`. `main.dart` loads `TfliteWeedDetector`,
+which runs the bundled `assets/models/weed_model.tflite`: a YOLO11n trained
+on **MH-Weed16** (16 weed species, Maharashtra soybean fields) with
+`notebooks/train_mhweed16.ipynb`. This is a different model from the
+one-class spray detector in `../detector/`.
 
-To put a real model in:
+If the model file is missing or can't load, the app falls back to
+`PlaceholderWeedDetector`. The Scan screen then says the name is a
+placeholder and hides the weedicide card. The photo is still saved.
 
-1. Train on **MH-Weed16** (18,677 images, 16 weed species, Maharashtra
-   soybean fields — the best Indian dataset that exists), optionally mixed
-   with IndianPotatoWeeds, CottonWeeds and the sesame crop/weed set.
-2. Export to TFLite, int8-quantised, and put it at
-   `assets/models/weed_model.tflite` with `assets/models/labels.txt`
-   (one class id per line, in output order).
-   **Every id must exist in `WeedSpecies.allIds`.**
-3. Add `tflite_flutter` and `image` to `pubspec.yaml`.
-4. Fill in `TfliteWeedDetector.load()` and `.detect()`.
-5. In `lib/main.dart`, change one line:
-   `PlaceholderWeedDetector()` → `TfliteWeedDetector(...)`.
-
-Nothing else moves. Every saved record stores `modelVersion`, so photos
-collected during the placeholder era stay distinguishable from real-model
-ones when you retrain.
+Every id in `assets/models/labels.txt` must exist in `WeedSpecies.allIds`, in
+the model's output order. Every saved record stores `modelVersion`, so
+placeholder photos stay distinguishable from real-model ones.
 
 There is **no** off-the-shelf model covering "thousands of Indian weeds" —
 that dataset does not exist publicly. MH-Weed16's 16 species is the realistic
 starting vocabulary.
-
----
 
 ---
 

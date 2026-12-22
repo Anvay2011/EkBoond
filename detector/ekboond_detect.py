@@ -90,6 +90,11 @@ OFF_STREAK     = 5      # consecutive miss frames before the valve closes
 HEARTBEAT_S    = 0.40   # must stay well under the board's 1500 ms watchdog
 HTTP_TIMEOUT_S = 1.5
 
+# The valve may only stay open while fresh frames are being checked. If the
+# video freezes, or the detector hangs, the heartbeat stops after this long
+# and the valve is told to close.
+FRAME_TIMEOUT_S = 1.0
+
 
 # ==============================================================================
 #  MJPEG READER - a thread that holds only the newest frame
@@ -220,6 +225,10 @@ class ValveController(threading.Thread):
     The board shuts the valve by itself after 1.5 s of silence, so this
     heartbeat is what keeps it open. If this script dies, the valve shuts.
     That is the safety design, not a bug.
+
+    The heartbeat is not unconditional: the main loop must call feed() for
+    every frame it checks. A frozen picture must not hold the valve open just
+    because the last frame happened to contain a weed.
     """
 
     def __init__(self, host, dry_run=False):
@@ -228,6 +237,8 @@ class ValveController(threading.Thread):
         self.dry_run = dry_run
         self._want_open = False
         self._dirty = True
+        self._fed_at = time.monotonic()
+        self.timeouts = 0               # times a freeze closed the valve
         self._stop = threading.Event()
         self.online = False
         self.locked = False
@@ -247,6 +258,10 @@ class ValveController(threading.Thread):
         if open_valve != self._want_open:
             self._want_open = open_valve
             self._dirty = True          # send at once, do not wait for the tick
+
+    def feed(self):
+        """Call for every frame checked: proof that detection is live."""
+        self._fed_at = time.monotonic()
 
     @property
     def is_open(self):
@@ -298,6 +313,12 @@ class ValveController(threading.Thread):
 
     def run(self):
         while not self._stop.is_set():
+            if (self._want_open
+                    and time.monotonic() - self._fed_at > FRAME_TIMEOUT_S):
+                self.timeouts += 1
+                print(f"\n[valve] no new frame for {FRAME_TIMEOUT_S:.1f}s - "
+                      f"closing")
+                self.set(False)
             if self._dirty:
                 self._dirty = False
                 self._send(self._want_open)
@@ -637,11 +658,12 @@ def parse_args():
     p.add_argument("--stream-port", type=int, default=81,
                    help="port the board serves MJPEG on")
     p.add_argument("--classes", default=DEFAULT_CLASSES,
-                   help="comma-separated COCO class names that open the valve")
+                   help="comma-separated class names, from the model, that open the "
+                        "valve")
     p.add_argument("--conf", type=float, default=DEFAULT_CONF,
                    help="minimum detection confidence")
     p.add_argument("--model", default=DEFAULT_MODEL,
-                   help="YOLO weights (downloads itself if missing)")
+                   help="YOLO weights file")
     p.add_argument("--imgsz", type=int, default=320,
                    help="inference size; lower is faster")
     p.add_argument("--device", default="auto",
@@ -777,6 +799,7 @@ def main():
         print("[roi] DISABLED - any detection anywhere opens the valve\n")
 
     hit_streak = miss_streak = 0
+    seen_timeouts = 0
     paused = False
     force_open = False
     roi_px = max(0, args.roi_width)
@@ -831,6 +854,11 @@ def main():
                                   verbose=False)[0]
                 infer_ms = (time.time() - t_inf) * 1000.0
                 n_detect += 1
+                valve.feed()
+                if valve.timeouts != seen_timeouts:
+                    # Coming back from a freeze: earn the open again.
+                    seen_timeouts = valve.timeouts
+                    hit_streak = 0
 
                 fw = frame.shape[1]
                 if roi_px > 0:
@@ -863,7 +891,8 @@ def main():
                 elif miss_streak >= OFF_STREAK:
                     valve.set(False)
 
-            if force_open:
+            if force_open:              # a person is holding the key
+                valve.feed()
                 valve.set(True)
 
             now = time.time()
