@@ -19,6 +19,7 @@
 - ▶️ [Weed spraying demo](https://youtu.be/qZnM4_3llvc)
 - ▶️ [STEMathon video submission (STEM140)](https://youtu.be/fNFg_gU2NCA)
 - ▶️ [STEMathon AI video](https://youtu.be/1ElUXGMhY0Y)
+- ▶️ [STEMathon farmer video](https://youtube.com/shorts/OiLBMhYLMMM)
 
 ## How it works
 
