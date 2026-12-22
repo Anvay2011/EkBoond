@@ -1,5 +1,7 @@
 # Ek Boond: target the weed, not the field
 
+[![Tests](https://github.com/Anvay2011/EkBoond/actions/workflows/tests.yml/badge.svg)](https://github.com/Anvay2011/EkBoond/actions/workflows/tests.yml)
+
 ![Ek Boond prototype clamped on a sprayer lance](docs/images/prototype.jpg)
 
 **Ek Boond** ("one drop") clips onto the knapsack sprayer a farmer already owns. A camera at the nozzle spots each weed, and a fast solenoid valve opens only over it. The farmer uses less herbicide and breathes in less of it.
