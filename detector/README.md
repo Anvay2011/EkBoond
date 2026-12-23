@@ -70,6 +70,10 @@ The bundled model knows one class, `weed`. To use another model, point
 `--model` at its `.pt` file and set `--classes` to one of its class names.
 No re-flashing needed.
 
+`weed_model.tflite` is the small Edge Impulse model from the September 2026
+versions that ran on the board itself (`../firmware/weed_sprayer_*`). Nothing
+in this folder loads it.
+
 ## Keys while running
 
 | Key | Does |

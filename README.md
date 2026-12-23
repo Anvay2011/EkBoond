@@ -53,6 +53,7 @@ An Android app (Flutter) that works offline, in English, हिन्दी, म
 |---|---|
 | `firmware/ekboond_node/` | Current firmware: camera stream + valve switch (flash once) |
 | `firmware/weed_sprayer_v3…v5`, `_roi`, `_ap`, `_stream` | Earlier on-device detector versions (Edge Impulse FOMO) |
+| `firmware/ekboond_sprayer_node/`, `_node_2` | Earlier camera and valve firmware. The first makes its own hotspot, the second joins your Wi-Fi. `ekboond_node` replaced both |
 | `firmware/ekboond_valve_test/`, `ekboond_wifi_capture/` | Valve test and dataset capture tools |
 | `detector/` | Laptop detection, dataset capture, labelling and training scripts, trained models |
 | `app/` | Flutter farmer app |

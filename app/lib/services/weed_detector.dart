@@ -293,7 +293,7 @@ class TfliteWeedDetector implements WeedDetector {
     // frames, so it runs off the UI isolate. The interpreter itself must stay
     // on this isolate - its native handle is not portable across isolates.
     final Map<String, Object> pre =
-        await compute(_preprocess, <String, Object>{
+        await compute(preprocessPhoto, <String, Object>{
       'bytes': bytes,
       'size': inputSize,
       'dump': dumpModelInput,
@@ -604,7 +604,8 @@ Float32List _toChannelsFirst(Float32List nhwc, int size) {
 /// Top-level so it can run under `compute`. Letterboxing (pad, don't stretch)
 /// matters: Ultralytics trains with letterboxing, and a stretched leaf is a
 /// different shape than anything the model saw.
-Map<String, Object> _preprocess(Map<String, Object> args) {
+@visibleForTesting
+Map<String, Object> preprocessPhoto(Map<String, Object> args) {
   final Uint8List bytes = args['bytes']! as Uint8List;
   final int size = args['size']! as int;
 
@@ -656,8 +657,8 @@ Map<String, Object> _preprocess(Map<String, Object> args) {
   final int side = min(trimmed.width, trimmed.height);
   final img.Image decoded = img.copyCrop(
     trimmed,
-    x: (oriented.width - side) ~/ 2,
-    y: (oriented.height - side) ~/ 2,
+    x: (trimmed.width - side) ~/ 2,
+    y: (trimmed.height - side) ~/ 2,
     width: side,
     height: side,
   );

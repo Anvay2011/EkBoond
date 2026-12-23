@@ -1,5 +1,5 @@
 """
-Ek Boond - weed-sensing sprayer camera module.   v7
+Ek Boond - weed-sensing sprayer camera module.   v8
 XIAO ESP32-S3 Sense.  All dimensions in millimetres.
 
 Built from Anvay's vernier-caliper measurements, 2026-11-09.
