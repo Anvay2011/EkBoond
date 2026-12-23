@@ -44,7 +44,9 @@ class CustomerCareScreen extends StatelessWidget {
 
   /// wa.me wants the number with the country code and no + or spaces.
   static const String phoneWhatsApp = '91XXXXXXXXXX';
-  static const String email = 'ekboond_costumor_care@gmail.com';
+
+  /// Placeholder, like the numbers above. Set all of them before a real build.
+  static const String email = 'support@example.com';
 
   @override
   Widget build(BuildContext context) {
